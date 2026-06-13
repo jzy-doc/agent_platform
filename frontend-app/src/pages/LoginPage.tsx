@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { authApi } from '../api';
 import { useAuthStore } from '../store';
@@ -10,33 +10,17 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const login = useAuthStore((s) => s.login);
-  const isAuth = useAuthStore((s) => s.isAuthenticated);
   const navigate = useNavigate();
-
-  // DEBUG: log auth state
-  useEffect(() => {
-    console.log('[LoginPage] isAuthenticated:', isAuth);
-    if (isAuth) {
-      console.log('[LoginPage] already authenticated, redirecting to /');
-      navigate('/', { replace: true });
-    }
-  }, [isAuth, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
     try {
-      console.log('[LoginPage] calling authApi.login...');
       const res = await authApi.login(username, password);
-      console.log('[LoginPage] authApi.login returned:', res.status, res.data.access_token?.slice(0, 20) + '...');
-      console.log('[LoginPage] calling store login()...');
       login(res.data.access_token, { id: 0, username, created_at: '' });
-      console.log('[LoginPage] store login() done, calling navigate("/")...');
       navigate('/');
-      console.log('[LoginPage] navigate("/") called');
     } catch (err: any) {
-      console.error('[LoginPage] login error:', err?.response?.status, err?.response?.data);
       setError(err?.response?.data?.detail || '用户名或密码错误');
     } finally {
       setLoading(false);
